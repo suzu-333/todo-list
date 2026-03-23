@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TODO</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1410;
+    --paper: #f5f0e8;
+    --aged: #e8dfc8;
+    --accent: #c8451a;
+    --muted: #8a7d6a;
+    --done: #b8b0a0;
+    --shadow: rgba(26,20,16,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Shippori Mincho', serif;
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 31px,
+        rgba(139,125,106,0.08) 31px,
+        rgba(139,125,106,0.08) 32px
+      );
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 48px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  h1 span {
+    color: var(--accent);
+  }
+
+  .stats {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 0;
+    margin-bottom: 40px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: box-shadow 0.15s;
+  }
+
+  .input-row:focus-within {
+    box-shadow: 6px 6px 0 var(--accent);
+  }
+
+  .input-row input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 14px 18px;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1rem;
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .input-row input::placeholder {
+    color: var(--done);
+  }
+
+  .input-row button {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 14px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .input-row button:hover {
+    background: var(--accent);
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 28px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .filter-tabs button {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    padding: 8px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .filter-tabs button.active {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+
+  .filter-tabs button:hover:not(.active) {
+    color: var(--ink);
+  }
+
+  .todo-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.5);
+    border-left: 3px solid transparent;
+    transition: background 0.15s, border-color 0.15s, opacity 0.2s;
+    animation: slideIn 0.22s ease-out;
+    position: relative;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .todo-item:hover {
+    background: rgba(255,255,255,0.9);
+    border-left-color: var(--accent);
+  }
+
+  .todo-item.done {
+    opacity: 0.55;
+    border-left-color: transparent;
+  }
+
+  .todo-item.done:hover {
+    opacity: 0.75;
+  }
+
+  /* custom checkbox */
+  .check-btn {
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--ink);
+    background: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s, border-color 0.15s;
+    padding: 0;
+  }
+
+  .check-btn:hover {
+    border-color: var(--accent);
+  }
+
+  .todo-item.done .check-btn {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .check-btn svg {
+    display: none;
+    width: 12px;
+    height: 12px;
+    stroke: var(--paper);
+    stroke-width: 3;
+    fill: none;
+  }
+
+  .todo-item.done .check-btn svg {
+    display: block;
+  }
+
+  .todo-text {
+    flex: 1;
+    font-size: 1rem;
+    line-height: 1.5;
+    word-break: break-word;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .todo-text[contenteditable="true"] {
+    background: rgba(200,69,26,0.06);
+    border-radius: 2px;
+    padding: 2px 4px;
+  }
+
+  .todo-item.done .todo-text {
+    text-decoration: line-through;
+    text-decoration-color: var(--muted);
+    color: var(--muted);
+  }
+
+  .item-actions {
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .todo-item:hover .item-actions {
+    opacity: 1;
+  }
+
+  .action-btn {
+    background: none;
+    border: none;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    transition: color 0.15s;
+    padding: 0;
+  }
+
+  .action-btn:hover { color: var(--accent); }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .empty-state .icon {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+    opacity: 0.4;
+  }
+
+  .bulk-actions {
+    margin-top: 32px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--aged);
+  }
+
+  .bulk-btn {
+    background: none;
+    border: 1px solid var(--aged);
+    padding: 7px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .bulk-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .date-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--done);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>TODO<span>.</span></h1>
+    <div class="stats" id="stats">0 / 0 完了</div>
+  </header>
+
+  <div class="input-row">
+    <input type="text" id="new-task" placeholder="新しいタスクを入力…" maxlength="200" autocomplete="off">
+    <button id="add-btn" title="追加">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <line x1="8" y1="2" x2="8" y2="14"/><line x1="2" y1="8" x2="14" y2="8"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="filter-tabs">
+    <button class="active" data-filter="all">すべて</button>
+    <button data-filter="active">未完了</button>
+    <button data-filter="done">完了済み</button>
+  </div>
+
+  <ul class="todo-list" id="todo-list"></ul>
+
+  <div class="bulk-actions" id="bulk-actions" style="display:none">
+    <button class="bulk-btn" id="clear-done">完了済みを削除</button>
+    <button class="bulk-btn" id="mark-all">すべて完了</button>
+  </div>
+</div>
+
+<script>
+  let todos = JSON.parse(localStorage.getItem('todos') || '[]');
+  let filter = 'all';
+
+  const listEl = document.getElementById('todo-list');
+  const statsEl = document.getElementById('stats');
+  const bulkEl = document.getElementById('bulk-actions');
+  const input = document.getElementById('new-task');
+
+  function save() {
+    localStorage.setItem('todos', JSON.stringify(todos));
+  }
+
+  function formatDate(ts) {
+    const d = new Date(ts);
+    return `${d.getMonth()+1}/${d.getDate()}`;
+  }
+
+  function render() {
+    const filtered = todos.filter(t =>
+      filter === 'all' ? true :
+      filter === 'active' ? !t.done :
+      t.done
+    );
+
+    listEl.innerHTML = '';
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `
+        <li class="empty-state">
+          <div class="icon">✦</div>
+          <div>${filter === 'done' ? '完了済みのタスクはありません' : 'タスクを追加してください'}</div>
+        </li>`;
+    } else {
+      filtered.forEach(todo => {
+        const li = document.createElement('li');
+        li.className = 'todo-item' + (todo.done ? ' done' : '');
+        li.dataset.id = todo.id;
+        li.innerHTML = `
+          <button class="check-btn" title="完了にする">
+            <svg viewBox="0 0 12 10"><polyline points="1,5 4.5,9 11,1"/></svg>
+          </button>
+          <span class="todo-text" title="ダブルクリックで編集">${escHtml(todo.text)}</span>
+          <span class="date-badge">${formatDate(todo.created)}</span>
+          <div class="item-actions">
+            <button class="action-btn edit-btn" title="編集">✎</button>
+            <button class="action-btn del-btn" title="削除">✕</button>
+          </div>`;
+        listEl.appendChild(li);
+
+        li.querySelector('.check-btn').addEventListener('click', () => toggle(todo.id));
+        li.querySelector('.del-btn').addEventListener('click', () => remove(todo.id));
+        li.querySelector('.edit-btn').addEventListener('click', () => startEdit(li, todo));
+        li.querySelector('.todo-text').addEventListener('dblclick', () => startEdit(li, todo));
+      });
+    }
+
+    const done = todos.filter(t => t.done).length;
+    statsEl.textContent = `${done} / ${todos.length} 完了`;
+    bulkEl.style.display = todos.length > 0 ? 'flex' : 'none';
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function addTodo(text) {
+    text = text.trim();
+    if (!text) return;
+    todos.unshift({ id: Date.now(), text, done: false, created: Date.now() });
+    save();
+    render();
+  }
+
+  function toggle(id) {
+    const t = todos.find(t => t.id === id);
+    if (t) { t.done = !t.done; save(); render(); }
+  }
+
+  function remove(id) {
+    todos = todos.filter(t => t.id !== id);
+    save(); render();
+  }
+
+  function startEdit(li, todo) {
+    if (todo.done) return;
+    const span = li.querySelector('.todo-text');
+    span.contentEditable = 'true';
+    span.focus();
+    // move cursor to end
+    const range = document.createRange();
+    range.selectNodeContents(span);
+    range.collapse(false);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+
+    function finish() {
+      span.contentEditable = 'false';
+      const newText = span.textContent.trim();
+      if (newText) {
+        todo.text = newText;
+        save();
+      } else {
+        span.textContent = todo.text;
+      }
+    }
+    span.addEventListener('blur', finish, { once: true });
+    span.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); span.blur(); }
+      if (e.key === 'Escape') { span.textContent = todo.text; span.blur(); }
+    }, { once: true });
+  }
+
+  document.getElementById('add-btn').addEventListener('click', () => {
+    addTodo(input.value);
+    input.value = '';
+    input.focus();
+  });
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      addTodo(input.value);
+      input.value = '';
+    }
+  });
+
+  document.querySelectorAll('.filter-tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tabs button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  document.getElementById('clear-done').addEventListener('click', () => {
+    todos = todos.filter(t => !t.done);
+    save(); render();
+  });
+
+  document.getElementById('mark-all').addEventListener('click', () => {
+    const allDone = todos.every(t => t.done);
+    todos.forEach(t => t.done = !allDone);
+    save(); render();
+  });
+
+  render();
+</script>
+</body>
+</html>
